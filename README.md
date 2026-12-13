@@ -81,11 +81,11 @@ App data lives in `~/Library/Application Support/CodexProviderSwitcher/` (`setti
 
 ### Custom provider icons
 
-The menu bar panel uses SF Symbols by default. To use your own artwork, add images named `provider-openai`, `provider-amazon-bedrock-runtime` or `provider-amazon-bedrock` to `CodexProviderSwitcher/Resources` and regenerate the project.
+The menu bar shows a hand-drawn template icon (a toggle whose knob position indicates the provider; see `MenuBarIcon.swift`). The panel uses SF Symbols by default. To use your own artwork, add images named `provider-openai`, `provider-amazon-bedrock-runtime` or `provider-amazon-bedrock` to `CodexProviderSwitcher/Resources` and regenerate the project.
 
 ### Development
 
-`open "…/Codex Provider Switcher.app" --args --debug-panel-window` shows the menu bar panel in a regular window, which is useful for screenshots.
+`"…/Codex Provider Switcher.app/Contents/MacOS/Codex Provider Switcher" --render-ui /tmp/ui` renders the menu bar panel and every Settings tab offscreen (light and dark) to PNG files and quits, which is useful for reviewing the UI.
 
 ## Not implemented yet
 

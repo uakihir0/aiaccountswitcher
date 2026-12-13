@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct SettingsView: View {
+    static let size = NSSize(width: 620, height: 520)
+
     var body: some View {
         TabView {
             GeneralSettingsView()
@@ -12,7 +14,7 @@ struct SettingsView: View {
             AdvancedSettingsView()
                 .tabItem { Label("Advanced", systemImage: "wrench.and.screwdriver") }
         }
-        .frame(width: 620, height: 520)
+        .frame(width: Self.size.width, height: Self.size.height)
         .onAppear { NSApp.activate() }
     }
 }

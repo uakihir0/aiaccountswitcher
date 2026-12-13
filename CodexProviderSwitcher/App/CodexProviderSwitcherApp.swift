@@ -11,23 +11,16 @@ struct CodexProviderSwitcherApp: App {
         if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil {
             state.start()
         }
-        // Development aid: show the menu bar panel in a regular window (for screenshots).
-        if CommandLine.arguments.contains("--debug-panel-window") {
-            DispatchQueue.main.async { Self.showDebugPanelWindow(state) }
+        // Development aid: render the UI offscreen to PNG files and quit.
+        //   "…/Contents/MacOS/Codex Provider Switcher" --render-ui /tmp/ui
+        let args = CommandLine.arguments
+        if let i = args.firstIndex(of: "--render-ui"), i + 1 < args.count {
+            let directory = URL(fileURLWithPath: args[i + 1], isDirectory: true)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+                DebugRenderer.renderAll(state, to: directory)
+                NSApp.terminate(nil)
+            }
         }
-    }
-
-    @MainActor
-    private static func showDebugPanelWindow(_ state: AppState) {
-        let host = NSHostingView(rootView: MenuBarView().environment(state))
-        let window = NSWindow(contentRect: NSRect(origin: .zero, size: host.fittingSize), styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
-        window.titlebarAppearsTransparent = true
-        window.title = "Panel (debug)"
-        window.contentView = host
-        window.setFrameTopLeftPoint(NSPoint(x: 80, y: (NSScreen.main?.visibleFrame.maxY ?? 800) - 40))
-        window.isReleasedWhenClosed = false
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate()
     }
 
     var body: some Scene {
