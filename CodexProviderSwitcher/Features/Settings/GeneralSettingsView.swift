@@ -54,11 +54,13 @@ struct PathField: View {
     var body: some View {
         LabeledContent(title) {
             HStack {
-                TextField(placeholder, text: Binding(
+                TextField("", text: Binding(
                     get: { path ?? "" },
                     set: { path = $0.isEmpty ? nil : $0 }
-                ))
+                ), prompt: Text(placeholder))
+                .labelsHidden()
                 .textFieldStyle(.roundedBorder)
+                .frame(maxWidth: .infinity)
                 Button("Choose…") { choose() }
                 if path != nil {
                     Button("Reset") { path = nil }

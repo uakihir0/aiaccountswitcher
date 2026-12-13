@@ -16,36 +16,48 @@ struct BedrockSettingsView: View {
         Form {
             Section {
                 Picker("Endpoint type", selection: $endpoint) {
-                    Text("Runtime (cross-region, amazon-bedrock-runtime)").tag(Provider.bedrockRuntime)
-                    Text("Mantle (in-region, amazon-bedrock)").tag(Provider.bedrockMantle)
+                    Text("Runtime (cross-region)").tag(Provider.bedrockRuntime)
+                    Text("Mantle (in-region)").tag(Provider.bedrockMantle)
                 }
             }
             Section("AWS") {
                 LabeledContent("AWS profile") {
                     HStack {
-                        TextField("default credential chain", text: optionalText(binding.awsProfile))
+                        TextField("", text: optionalText(binding.awsProfile), prompt: Text("default credential chain"))
+                            .labelsHidden()
                             .textFieldStyle(.roundedBorder)
-                        Menu("") {
+                        Menu {
                             if state.awsProfiles.isEmpty {
                                 Button("Load profiles (aws configure list-profiles)") { state.loadAWSProfiles() }
                             }
                             ForEach(state.awsProfiles, id: \.self) { p in
                                 Button(p) { binding.wrappedValue.awsProfile = p }
                             }
+                        } label: {
+                            Image(systemName: "chevron.down")
                         }
+                        .menuStyle(.borderlessButton)
+                        .menuIndicator(.hidden)
                         .fixedSize()
+                        .help("Choose a profile from ~/.aws/config")
                     }
                 }
                 LabeledContent("AWS region") {
                     HStack {
-                        TextField("required", text: optionalText(binding.awsRegion))
+                        TextField("", text: optionalText(binding.awsRegion), prompt: Text("required"))
+                            .labelsHidden()
                             .textFieldStyle(.roundedBorder)
-                        Menu("") {
+                        Menu {
                             ForEach(Self.commonRegions, id: \.self) { r in
                                 Button(r) { binding.wrappedValue.awsRegion = r }
                             }
+                        } label: {
+                            Image(systemName: "chevron.down")
                         }
+                        .menuStyle(.borderlessButton)
+                        .menuIndicator(.hidden)
                         .fixedSize()
+                        .help("Common regions")
                     }
                 }
                 LabeledContent("Status") {

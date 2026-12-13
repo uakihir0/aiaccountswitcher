@@ -46,15 +46,24 @@ struct StringOverrideEditor: View {
                 if case .set = value {
                     HStack {
                         if allowsFreeText {
-                            TextField(placeholder, text: text)
+                            TextField("", text: text, prompt: Text(placeholder))
+                                .labelsHidden()
                                 .textFieldStyle(.roundedBorder)
                         }
                         if !suggestions.isEmpty {
-                            Menu(allowsFreeText ? "" : (value.setValue ?? "Choose")) {
+                            Menu {
                                 ForEach(suggestions, id: \.self) { s in
                                     Button(s) { value = .set(s) }
                                 }
+                            } label: {
+                                if allowsFreeText {
+                                    Image(systemName: "chevron.down")
+                                } else {
+                                    Text(value.setValue ?? "Choose")
+                                }
                             }
+                            .menuStyle(.borderlessButton)
+                            .menuIndicator(allowsFreeText ? .hidden : .visible)
                             .fixedSize()
                         }
                     }
