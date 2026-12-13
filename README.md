@@ -12,6 +12,23 @@ A native macOS menu bar app that switches the model provider of the Codex deskto
 
 Managed keys: `model_provider`, `model`, `model_reasoning_effort`, `model_reasoning_summary`, `model_context_window`, `model_auto_compact_token_limit`, `model_catalog_json`, `service_tier`, `features.fast_mode`, `web_search`, plus `[model_providers.<bedrock-id>.aws] profile / region`.
 
+## Download
+
+Every push to `main` (and every pull request) builds a universal (Apple Silicon + Intel) app on GitHub Actions:
+
+1. Open **Actions → Build**, pick a run and download the `CodexProviderSwitcher-<version>` artifact.
+2. Unzip it (the artifact contains `CodexProviderSwitcher-<version>.zip`, unzip that too) and move **Codex Provider Switcher.app** to `/Applications`.
+
+Pushing a tag such as `v0.1.0` also publishes the zip on the **Releases** page.
+
+CI builds are ad-hoc signed unless signing secrets are configured, so macOS blocks the first launch. Right-click the app → **Open**, or run:
+
+```bash
+xattr -dr com.apple.quarantine "/Applications/Codex Provider Switcher.app"
+```
+
+To ship Developer ID signed and notarized builds, add these repository secrets: `MACOS_CERTIFICATE_P12` (base64), `MACOS_CERTIFICATE_PASSWORD`, `MACOS_SIGN_IDENTITY`, and optionally `NOTARY_API_KEY_P8` (base64), `NOTARY_API_KEY_ID`, `NOTARY_API_ISSUER_ID`.
+
 ## Requirements
 
 - macOS 14 or later (Apple Silicon / Intel)
@@ -24,7 +41,9 @@ Managed keys: `model_provider`, `model`, `model_reasoning_effort`, `model_reason
 ```bash
 make test      # Unit tests for the core library (Swift Testing)
 make run       # Debug build and launch the menu bar app
-make build     # Release build
+make build     # Release build (universal; VERSION=… BUILD_NUMBER=… to override)
+make zip       # Release build packaged as build/CodexProviderSwitcher-<version>.zip
+make icon      # Regenerate the app icon from scripts/generate-app-icon.swift
 make dmg       # Create a DMG (set SIGN_IDENTITY / NOTARY_PROFILE to sign and notarize)
 make cli       # Build the `cps` command line tool
 ```
