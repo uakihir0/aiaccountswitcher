@@ -28,7 +28,6 @@ public struct AppSettings: Codable, Sendable, Equatable {
     public var relaunchPolicy: RelaunchPolicy = .ifWasRunning
     public var confirmPolicy: ConfirmPolicy = .whenCodexRunning
     public var notificationsEnabled = true
-    public var showProviderNameInMenuBar = true
     /// nil = auto-detect by bundle identifier.
     public var codexAppPath: String?
     /// nil = `CODEX_HOME` env or `~/.codex`.
@@ -48,7 +47,6 @@ public struct AppSettings: Codable, Sendable, Equatable {
         relaunchPolicy = (try? c.decodeIfPresent(RelaunchPolicy.self, forKey: .relaunchPolicy)) ?? d.relaunchPolicy
         confirmPolicy = (try? c.decodeIfPresent(ConfirmPolicy.self, forKey: .confirmPolicy)) ?? d.confirmPolicy
         notificationsEnabled = (try? c.decodeIfPresent(Bool.self, forKey: .notificationsEnabled)) ?? d.notificationsEnabled
-        showProviderNameInMenuBar = (try? c.decodeIfPresent(Bool.self, forKey: .showProviderNameInMenuBar)) ?? d.showProviderNameInMenuBar
         codexAppPath = try? c.decodeIfPresent(String.self, forKey: .codexAppPath)
         codexHomePath = try? c.decodeIfPresent(String.self, forKey: .codexHomePath)
         awsCLIPath = try? c.decodeIfPresent(String.self, forKey: .awsCLIPath)

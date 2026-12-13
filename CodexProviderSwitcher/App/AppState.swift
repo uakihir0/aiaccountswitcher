@@ -200,26 +200,15 @@ final class AppState {
             || { if case .failed = switchState { return true } else { return false } }()
     }
 
-    var menuBarSymbol: String {
-        if switchState.isBusy { return "arrow.triangle.2.circlepath" }
-        if hasProblem { return "exclamationmark.triangle.fill" }
+    var menuBarIconKind: MenuBarIcon.Kind {
+        if switchState.isBusy { return .switching }
+        if hasProblem { return .problem }
         switch currentProvider {
-        case .known(.openai): return "bubble.left.and.text.bubble.right.fill"
-        case .known(.bedrockRuntime): return "cloud.fill"
-        case .known(.bedrockMantle): return "cloud"
-        case .unknown, nil: return "questionmark.circle"
+        case .known(.openai): return .chatGPT
+        case .known(.bedrockRuntime): return .bedrockRuntime
+        case .known(.bedrockMantle): return .bedrockMantle
+        case .unknown, nil: return .unknown
         }
-    }
-
-    var menuBarTitle: String {
-        if switchState.isBusy { return "…" }
-        let base: String
-        switch currentProvider {
-        case .known(let p): base = p.shortName
-        case .unknown: base = "?"
-        case nil: base = "!"
-        }
-        return restartPending ? base + " ↻" : base
     }
 
     func profile(for provider: Provider) -> ProviderProfile {

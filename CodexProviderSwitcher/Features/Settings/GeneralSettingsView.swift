@@ -13,7 +13,6 @@ struct GeneralSettingsView: View {
                     get: { state.launchAtLogin },
                     set: { state.setLaunchAtLogin($0) }
                 ))
-                Toggle("Show provider name in the menu bar", isOn: $state.settings.showProviderNameInMenuBar)
                 Toggle("Notifications", isOn: $state.settings.notificationsEnabled)
             }
             Section("Switching") {
