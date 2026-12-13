@@ -1,0 +1,49 @@
+name: CodexProviderSwitcher
+options:
+  bundleIdPrefix: dev.codexproviderswitcher
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    ARCHS: "$(ARCHS_STANDARD)"
+    ONLY_ACTIVE_ARCH: NO
+packages:
+  CodexProviderSwitcherPackage:
+    path: .
+targets:
+  CodexProviderSwitcher:
+    type: application
+    platform: macOS
+    sources:
+      - path: CodexProviderSwitcher/App
+      - path: CodexProviderSwitcher/Features
+      - path: CodexProviderSwitcher/Resources
+        optional: true
+        excludes: ["Info.plist"]
+    dependencies:
+      - package: CodexProviderSwitcherPackage
+        product: CodexProviderSwitcherCore
+    info:
+      path: CodexProviderSwitcher/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Codex Provider Switcher
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        LSUIElement: true
+        LSApplicationCategoryType: public.app-category.developer-tools
+        NSHumanReadableCopyright: ""
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.codexproviderswitcher.app
+        PRODUCT_NAME: Codex Provider Switcher
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+        DEVELOPMENT_TEAM: ""
+        ENABLE_HARDENED_RUNTIME: YES
+        # Needs ~/.codex, ~/.aws and to run the AWS CLI → not sandboxed.
+        ENABLE_APP_SANDBOX: NO
+        GENERATE_INFOPLIST_FILE: NO
+        COMBINE_HIDPI_IMAGES: YES
