@@ -1,129 +1,120 @@
 import SwiftUI
 
-/// Rounded, hover-highlighted row background used throughout the panel.
-struct HoverBackground: ViewModifier {
-    var isSelected = false
-    var tint: Color = .accentColor
+/// Subtle hover highlight, similar to a native menu item.
+struct HoverHighlight: ViewModifier {
     @State private var hovering = false
+    @Environment(\.isEnabled) private var isEnabled
 
     func body(content: Content) -> some View {
         content
-            .background {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(isSelected ? tint.opacity(0.14) : (hovering ? Color.primary.opacity(0.07) : .clear))
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .strokeBorder(isSelected ? tint.opacity(0.45) : .clear, lineWidth: 1)
-            }
-            .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .fill(Color.primary.opacity(hovering && isEnabled ? 0.08 : 0))
+            )
+            .contentShape(Rectangle())
             .onHover { hovering = $0 }
-            .animation(.easeOut(duration: 0.12), value: hovering)
     }
 }
 
 extension View {
-    func hoverBackground(selected: Bool = false, tint: Color = .accentColor) -> some View {
-        modifier(HoverBackground(isSelected: selected, tint: tint))
-    }
+    func hoverHighlight() -> some View { modifier(HoverHighlight()) }
 }
 
-struct SectionLabel: View {
+/// A menu-like row: icon, title and optional trailing shortcut.
+struct MenuRow: View {
     let title: String
-    init(_ title: String) { self.title = title }
+    var symbol: String?
+    var shortcut: String?
+    var isWorking = false
 
     var body: some View {
-        Text(title.uppercased())
-            .font(.system(size: 10, weight: .semibold))
-            .foregroundStyle(.secondary)
-            .tracking(0.6)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 6)
+        HStack(spacing: 8) {
+            Group {
+                if isWorking {
+                    ProgressView().controlSize(.mini)
+                } else if let symbol {
+                    Image(systemName: symbol)
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(width: 16)
+            Text(title)
+            Spacer(minLength: 8)
+            if let shortcut {
+                Text(shortcut).foregroundStyle(.tertiary)
+            }
+        }
+        .font(.system(size: 13))
+        .padding(.horizontal, 8)
+        .frame(height: 24)
+        .hoverHighlight()
     }
 }
 
-struct ActionTile: View {
+struct MenuButton: View {
     let title: String
-    let symbol: String
-    var tint: Color = .accentColor
+    var symbol: String?
+    var shortcut: String?
     var isWorking = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 5) {
-                ZStack {
-                    Circle().fill(tint.opacity(0.15))
-                    if isWorking {
-                        ProgressView().controlSize(.small)
-                    } else {
-                        Image(systemName: symbol)
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(tint)
-                    }
-                }
-                .frame(width: 32, height: 32)
-                Text(title)
-                    .font(.system(size: 10.5, weight: .medium))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
-            .hoverBackground()
+            MenuRow(title: title, symbol: symbol, shortcut: shortcut, isWorking: isWorking)
         }
         .buttonStyle(.plain)
     }
 }
 
-struct Banner: View {
-    enum Kind {
-        case progress, info, warning, error
-
-        var tint: Color {
-            switch self {
-            case .progress: return .accentColor
-            case .info: return .blue
-            case .warning: return .orange
-            case .error: return .red
-            }
-        }
-
-        var symbol: String {
-            switch self {
-            case .progress: return ""
-            case .info: return "info.circle.fill"
-            case .warning: return "exclamationmark.triangle.fill"
-            case .error: return "xmark.octagon.fill"
-            }
-        }
+struct PanelDivider: View {
+    var body: some View {
+        Divider().padding(.vertical, 5).padding(.horizontal, 8)
     }
+}
+
+/// Compact notice line (warnings, errors, progress).
+struct Notice: View {
+    enum Kind { case progress, info, warning, error }
 
     let kind: Kind
     let message: String
     var actions: [(String, () -> Void)] = []
     var onDismiss: (() -> Void)?
 
+    private var color: Color {
+        switch kind {
+        case .progress, .info: return .secondary
+        case .warning: return .orange
+        case .error: return .red
+        }
+    }
+
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
             Group {
-                if kind == .progress {
-                    ProgressView().controlSize(.small)
-                } else {
-                    Image(systemName: kind.symbol).foregroundStyle(kind.tint)
+                switch kind {
+                case .progress: ProgressView().controlSize(.mini)
+                case .info: Image(systemName: "info.circle")
+                case .warning: Image(systemName: "exclamationmark.triangle")
+                case .error: Image(systemName: "exclamationmark.circle")
                 }
             }
-            .frame(width: 16, height: 16)
-            VStack(alignment: .leading, spacing: 6) {
+            .font(.system(size: 11))
+            .foregroundStyle(color)
+            .frame(width: 16)
+            VStack(alignment: .leading, spacing: 4) {
                 Text(message)
                     .font(.system(size: 11.5))
+                    .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
                 if !actions.isEmpty {
-                    HStack(spacing: 6) {
+                    HStack(spacing: 10) {
                         ForEach(actions.indices, id: \.self) { i in
                             Button(actions[i].0, action: actions[i].1)
-                                .controlSize(.small)
+                                .buttonStyle(.link)
+                                .font(.system(size: 11.5))
                         }
                     }
                 }
@@ -131,20 +122,13 @@ struct Banner: View {
             Spacer(minLength: 0)
             if let onDismiss {
                 Button(action: onDismiss) {
-                    Image(systemName: "xmark").font(.system(size: 9, weight: .bold)).foregroundStyle(.secondary)
+                    Image(systemName: "xmark").font(.system(size: 9, weight: .semibold)).foregroundStyle(.tertiary)
                 }
                 .buttonStyle(.plain)
+                .help("Dismiss")
             }
         }
-        .padding(10)
-        .background(kind.tint.opacity(0.10), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-    }
-}
-
-struct StatusDot: View {
-    let color: Color
-    var body: some View {
-        Circle().fill(color).frame(width: 7, height: 7)
-            .shadow(color: color.opacity(0.6), radius: 2)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 3)
     }
 }
